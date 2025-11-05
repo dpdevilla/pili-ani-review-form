@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pili Ani Review Form</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: Arial, sans-serif;
+      background-color: #f7f7f7;
+    }
+
+    .review-container {
+      background-color: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      padding: 30px 25px;
+      max-width: 500px;
+      width: 100%;
+      margin: 40px auto;
+      transition: all 0.3s ease;
+    }
+
+    .review-container h1 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 25px;
+      font-size: 1.8em;
+      font-weight: lighter;
+    }
+
+    form label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: bold;
+      color: #555;
+    }
+
+    form input[type="text"],
+    form input[type="email"],
+    form textarea,
+    form input[type="file"] {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 18px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 1em;
+    }
+
+    form textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .rating {
+      display: flex;
+      flex-direction: row-reverse;
+      justify-content: flex-end;
+      gap: 8px;
+      font-size: 28px;
+      margin-bottom: 18px;
+      cursor: pointer;
+    }
+
+    .rating input {
+      display: none;
+    }
+
+    .rating label {
+      color: #ccc;
+      transition: color 0.2s;
+    }
+
+    .rating input:checked ~ label,
+    .rating label:hover,
+    .rating label:hover ~ label {
+      color: #FFD700;
+    }
+
+    button[type="submit"],
+    #goBackBtn {
+      background-color: #1E8693;
+      color: #fff;
+      font-size: 1em;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    button[type="submit"]:hover,
+    #goBackBtn:hover {
+      background-color: #176f7a;
+    }
+
+    #response {
+      margin-top: 15px;
+      color: green;
+      font-weight: bold;
+      text-align: center;
+      word-wrap: break-word;
+    }
+
+    #backBtn {
+      display: none;
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    /* 📱 Mobile Full-Width Fix */
+    @media (max-width: 768px) {
+      html, body {
+        background-color: #fff;
+      }
+
+      .review-container {
+        width: 100%;
+        max-width: none;
+        margin: 0;
+        padding: 25px 18px;
+        border-radius: 0;
+        box-shadow: none;
+        min-height: 100vh;
+      }
+
+      .review-container h1 {
+        font-size: 1.4em;
+      }
+
+      .rating {
+        font-size: 22px;
+      }
+
+      button[type="submit"],
+      #goBackBtn {
+        font-size: 1em;
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="review-container">
+    <h1>We would love to hear from you. Please leave us a review.</h1>
+
+    <form id="reviewForm">
+      <label for="name">Name:</label>
+      <input type="text" name="name" id="name" required />
+
+      <label for="email">Email:</label>
+      <input type="email" name="email" id="email" required />
+
+      <label>How would you rate this order?:</label>
+      <div class="rating">
+        <input type="radio" name="rating" value="5" id="star5" /><label for="star5">★</label>
+        <input type="radio" name="rating" value="4" id="star4" /><label for="star4">★</label>
+        <input type="radio" name="rating" value="3" id="star3" /><label for="star3">★</label>
+        <input type="radio" name="rating" value="2" id="star2" /><label for="star2">★</label>
+        <input type="radio" name="rating" value="1" id="star1" /><label for="star1">★</label>
+      </div>
+
+      <label for="message">Review:</label>
+      <textarea name="message" id="message" rows="4" required></textarea>
+
+      <label for="photo">Upload a Photo (optional):</label>
+      <input type="file" name="photo" id="photo" accept="image/*" />
+
+      <button type="submit">Submit Review</button>
+    </form>
+
+    <div id="response"></div>
+    <div id="backBtn">
+      <button id="goBackBtn">Back to Piliani</button>
+    </div>
+  </div>
+
+  <script>
+    // Back button redirect
+    document.getElementById("goBackBtn").addEventListener("click", function () {
+      window.location.href = "https://www.piliani.com";
+    });
+
+    // Form submission using fetch()
+    document.getElementById("reviewForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      document.getElementById("response").innerHTML = "Submitting...";
+
+      const photoFile = document.getElementById("photo").files[0];
+      let photoBase64 = null;
+
+      if (photoFile) {
+        const reader = new FileReader();
+        photoBase64 = await new Promise((resolve) => {
+          reader.onload = () => resolve(reader.result);
+          reader.readAsDataURL(photoFile);
+        });
+      }
+
+      const formObj = {
+        name: this.name.value,
+        email: this.email.value,
+        rating: this.rating.value,
+        message: this.message.value,
+        date: new Date().toISOString(),
+        photoBase64: photoBase64,
+      };
+
+      fetch("https://script.google.com/macros/s/AKfycbwm6eeWtsMEoEQEhFCf9HEVli__XdIsUZ_s8KfRz04/exec", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formObj),
+      })
+        .then((response) => {
+          if (response.ok) {
+            document.getElementById("response").innerHTML =
+              "✅ Your review was successfully submitted!";
+            document.getElementById("reviewForm").style.display = "none";
+            document.getElementById("backBtn").style.display = "block";
+          } else {
+            document.getElementById("response").innerHTML =
+              "❌ Submission failed. Please try again.";
+          }
+        })
+        .catch((error) => {
+          document.getElementById("response").innerHTML =
+            "Error: " + error.message;
+        });
+    });
+  </script>
+</body>
+</html>
